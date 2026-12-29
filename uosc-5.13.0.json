@@ -1,0 +1,22 @@
+[
+  {
+    "file": "scripts/uosc/main.lua",
+    "base": "bf97dcde4f1b8bd74a5e1c672a436a5584b5db2dc9413ab5585745afd9e1dd8d",
+    "patched": "17634e77c8e6b7a02159e3cf3d7c3ad2eb50f83c0915e534a9f21cf7bbfd966c"
+  },
+  {
+    "file": "scripts/uosc/elements/Menu.lua",
+    "base": "0cbc42afbe72f3f76f069995744de1e772d706445ed7987d1bffaafed50f2f49",
+    "patched": "33548befcc09789cc72d15e1f6002a8d13ee08adf8c6929c48269e22402d574e"
+  },
+  {
+    "file": "scripts/uosc/elements/Timeline.lua",
+    "base": "5be97872da67aa091e37f395664ad05e4c1f6e3cd6e727ef68217e236176b2ee",
+    "patched": "7253af96fbc425a32872d173aaa05c38278e814fe654dbb7efb93f2591d24846"
+  },
+  {
+    "file": "scripts/uosc/lib/fzy.lua",
+    "base": "5b1b53aaf56c8b51bd3507f6f6b76c042b92ceb55eaac8533277754158426711",
+    "patched": "d9d6226c57d5588723ad66c7b655aab76c81ff453bf75c046d1b473c663f5583"
+  }
+]

@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Context lines in a unified diff begin with a required literal space.
+*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab

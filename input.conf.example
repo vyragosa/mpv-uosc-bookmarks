@@ -1,0 +1,2 @@
+F6 expand-properties script-message-to uosc bookmark-at "${=path:}" "${=time-pos:}" "${=sub-start:}" "${=sub-delay:0}" "${sub-visibility}" "${sub-text:}" "${=sid:}" "${user-data/native-hover/note:}" "${seeking}"
+F7 script-binding uosc/bookmarks
