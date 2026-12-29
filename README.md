@@ -13,9 +13,7 @@ bookmarks and **Enter** to jump back.
   </picture>
 </p>
 
-Searching for `bridge` brings back the line at **00:46** and the translation
-saved with [Native Subtitle Hover](https://github.com/vyragosa/mpv-native-subtitle-hover).
-[View the bookmark list](docs/list.jpg)
+The **00:46** bookmark includes a translation from [Native Subtitle Hover](https://github.com/vyragosa/mpv-native-subtitle-hover). [Bookmark list](docs/list.jpg)
 
 ## Install on Windows
 
