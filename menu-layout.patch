@@ -363,15 +363,17 @@ diff --git a/scripts/uosc/elements/Menu.lua b/scripts/uosc/elements/Menu.lua
  			local height_half = self.font_size
  			local icon_x, icon_y = content_rect.ax + self.font_size / 2, bg_rect.by + height_half
  			local is_icon_hovered = false
-@@ -1690,6 +1736,7 @@
+@@ -1690,6 +1736,9 @@
  				color = fg, border = state.scale, border_color = bg, opacity = opacity,
  			})
  			if text then
++				-- During search Del edits the query and Shift+Del invokes the action.
++				if menu.search and selected_action then text = text:gsub('%(Del%)$', '(Shift+Del)') end
 +				text = fit_text(text, display.width - icon_x - self.font_size, {size = self.font_size, italic = true})
  				ass:txt(icon_x + self.font_size * 0.75, icon_y - self.font_size * 0.5, 7, ass_escape(text), {
  					size = self.font_size,
  					color = fg,
-@@ -1713,8 +1760,9 @@
+@@ -1713,8 +1762,9 @@
  			-- Centers
  			rect.cx, rect.cy = round(rect.ax + (rect.bx - rect.ax) / 2), round(rect.ay + (rect.by - rect.ay) / 2)
  
@@ -383,7 +385,7 @@ diff --git a/scripts/uosc/elements/Menu.lua b/scripts/uosc/elements/Menu.lua
  			end
  
  			-- Separator
-@@ -1756,7 +1804,7 @@
+@@ -1756,7 +1806,7 @@
  
  				-- Query/Placeholder
  				local cursor_height_half, cursor_thickness = round(self.font_size * 0.6), round(self.font_size / 12)
@@ -392,7 +394,7 @@ diff --git a/scripts/uosc/elements/Menu.lua b/scripts/uosc/elements/Menu.lua
  				if menu.search.query ~= '' then
  					local opts = {
  						size = self.font_size,
-@@ -1777,12 +1825,12 @@
+@@ -1777,12 +1827,12 @@
  					local placeholder = (menu.search_style == 'palette' and menu.ass_safe_title)
  						and menu.ass_safe_title
  						or (requires_submit and t('type & ctrl+enter to search') or t('type to search'))
@@ -407,7 +409,7 @@ diff --git a/scripts/uosc/elements/Menu.lua b/scripts/uosc/elements/Menu.lua
  						clip = '\\clip(' .. rect.ax .. ',' .. rect.ay .. ',' .. rect.bx .. ',' .. rect.by .. ')',
  					})
  				end
-@@ -1806,6 +1854,10 @@
+@@ -1806,6 +1856,10 @@
  					clip = '\\clip(' .. cursor_ax .. ',' .. rect.ay .. ',' .. cursor_bx .. ',' .. rect.by .. ')',
  				})
  			else
@@ -418,7 +420,7 @@ diff --git a/scripts/uosc/elements/Menu.lua b/scripts/uosc/elements/Menu.lua
  				ass:txt(rect.cx, rect.cy, 5, menu.ass_safe_title, {
  					size = self.font_size,
  					bold = true,
-@@ -1834,6 +1886,7 @@
+@@ -1834,6 +1888,7 @@
  
  	while parent_menu do
  		parent_offset_x = parent_offset_x - parent_menu.width - self.padding * 2 - self.gap

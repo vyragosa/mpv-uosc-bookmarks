@@ -10,7 +10,7 @@
   {
     "file": "scripts/uosc/elements/Menu.lua",
     "base": "0cbc42afbe72f3f76f069995744de1e772d706445ed7987d1bffaafed50f2f49",
-    "patched": "f344bab50376b15150b1b455d27ec381629ec68f8b62f311bef670556a927a8e",
+    "patched": "7a45ffe14e775b76f26cf691001c8d70a9e7e888abb494fcdd50d2a4f473a829",
     "previous": [
       "33548befcc09789cc72d15e1f6002a8d13ee08adf8c6929c48269e22402d574e"
     ]
