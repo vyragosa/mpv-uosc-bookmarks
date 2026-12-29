@@ -10,43 +10,48 @@ Import-Module "$PSHOME/Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell
 $ConfigDir = (Resolve-Path -LiteralPath $ConfigDir).ProviderPath
 $module = 'scripts/uosc/lib/bookmarks.lua'
 $timeline = 'scripts/uosc/elements/Timeline.lua'
-$allowed = @('scripts/uosc/main.lua','scripts/uosc/elements/Menu.lua',$timeline,'scripts/uosc/lib/fzy.lua')
+$menu = 'scripts/uosc/elements/Menu.lua'
+$allowed = @('scripts/uosc/main.lua',$menu,$timeline,'scripts/uosc/lib/fzy.lua',$module)
 $files = Get-Content -LiteralPath "$PSScriptRoot/uosc-5.13.0.json" -Raw | ConvertFrom-Json
-if (@($files).Count -ne 4 -or (Compare-Object $allowed @($files.file) -CaseSensitive)) {
+if (@($files).Count -ne $allowed.Count -or (Compare-Object $allowed @($files.file) -CaseSensitive)) {
     throw 'Invalid uosc file list.'
 }
 
 # Check the entire installation before writing anything. Never patch an unknown build.
+$sourceModule = Join-Path $PSScriptRoot $module
+$modulePath = Join-Path $ConfigDir $module
+$newModule = !(Test-Path -LiteralPath $modulePath)
 $pending = @()
+$fromStock = @{}
 foreach ($entry in $files) {
+    if ($entry.file -ceq $module) {
+        if ((Get-FileHash -LiteralPath $sourceModule).Hash -ne $entry.patched) { throw 'Unexpected bookmarks.lua.' }
+        if ($newModule) { continue }
+    }
     $target = Join-Path $ConfigDir $entry.file
     if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "Install uosc 5.13.0 first. Missing $target" }
     $hash = (Get-FileHash -LiteralPath $target).Hash
     if ($hash -eq $entry.patched) { continue }
-    $upgrade = $entry.file -ceq $timeline -and $hash -eq $entry.previous
+    $fromStock[$entry.file] = $hash -eq $entry.base
+    $upgrade = $entry.previous -contains $hash
     if ($hash -ne $entry.base -and !$upgrade) {
         throw "Different version or custom edits in $target. No changes made."
     }
     $pending += $entry
 }
-$sourceModule = Join-Path $PSScriptRoot $module
-$modulePath = Join-Path $ConfigDir $module
-$newModule = !(Test-Path -LiteralPath $modulePath)
-if (!$newModule -and (Get-FileHash -LiteralPath $modulePath).Hash -ne (Get-FileHash -LiteralPath $sourceModule).Hash) {
-    throw "Another bookmarks module exists at $modulePath. No changes made."
-}
 if ($pending.Count -eq 0 -and !$newModule) { Write-Output 'Bookmarks already installed.'; return }
 
-# Patch the three integration points. The complete timeline is shared with mpv-config.
+# Start with the same three integration points installed by 1.0.0 and 1.0.1.
+# The layout patch then has a single known input for new installs and upgrades.
+$layout = [IO.File]::ReadAllLines("$PSScriptRoot/menu-layout.patch")
 $patch = [IO.File]::ReadAllLines("$PSScriptRoot/uosc-5.13.0.patch")
 $utf8 = [Text.UTF8Encoding]::new($false)
-function Merge-BookmarkChanges([string]$Name, [string]$Path) {
-    $source = [IO.File]::ReadAllLines($Path, $utf8)
+function Merge-BookmarkChanges([string]$Name, [string[]]$Source, [string[]]$Changes) {
     $result = [Collections.Generic.List[string]]::new()
     $index = 0
     $matchFile = $false
     $inHunk = $false
-    foreach ($line in $patch) {
+    foreach ($line in $Changes) {
         if ($line.StartsWith('diff --git ')) {
             $matchFile = $line -ceq "diff --git a/$Name b/$Name"
             $inHunk = $false
@@ -71,17 +76,24 @@ function Merge-BookmarkChanges([string]$Name, [string]$Path) {
         if ($kind -ne '-') { $result.Add($text) }
     }
     while ($index -lt $source.Count) { $result.Add($source[$index++]) }
-    return ($result -join "`n") + "`n"
+    return ,$result.ToArray()
 }
 
 if (!(Test-Path -LiteralPath $sourceModule -PathType Leaf)) { throw 'Missing bookmarks.lua.' }
 $prepared = @{}
 foreach ($entry in $pending) {
     $target = Join-Path $ConfigDir $entry.file
-    if ($entry.file -ceq $timeline) {
-        $data = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $timeline))
+    if ($entry.file -cin @($timeline, $module)) {
+        $data = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $entry.file))
     } else {
-        $data = $utf8.GetBytes((Merge-BookmarkChanges $entry.file $target))
+        $lines = [IO.File]::ReadAllLines($target, $utf8)
+        if ($fromStock[$entry.file]) {
+            $lines = Merge-BookmarkChanges $entry.file $lines $patch
+        }
+        if ($entry.file -cin @($menu, 'scripts/uosc/main.lua')) {
+            $lines = Merge-BookmarkChanges $entry.file $lines $layout
+        }
+        $data = $utf8.GetBytes(($lines -join "`n") + "`n")
     }
     $stream = [IO.MemoryStream]::new($data)
     try { $hash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
@@ -117,5 +129,5 @@ if ($pending.Count) { Write-Output "Original files: $backup" }
 if ($newModule) {
     Write-Output 'Installed. Add the two lines from input.conf.example to input.conf and restart mpv.'
 } else {
-    Write-Output 'Bookmarks updated. Restart mpv to load the new timeline.'
+    Write-Output 'Bookmarks updated. Restart mpv to load the updated menu and timeline.'
 }

@@ -445,9 +445,26 @@ function Timeline:render()
 	ass:rect_cw(fax, bay, fbx, fay) --above progress
 	ass:draw_stop()
 
-	-- Progress
+	-- Keep the ends of the scale legible when the playhead, cursor or
+	-- bookmarks enter a time label. The time-to-pixel mapping stays exact.
+	local time_opts = {size = self.font_size, opacity = text_opacity, border = options.text_border * state.scale}
+	local left_edge = bax + spacing * 2 + (state.time_human and timestamp_width(state.time_human, time_opts) or 0)
+	local right_edge = bbx - spacing * 2 - (state.destination_time_human and timestamp_width(state.destination_time_human, time_opts) or 0)
+	local function near_time(ax, bx)
+		return text_opacity > 0 and (ax < left_edge or bx > right_edge)
+	end
+	local function draw_line(ax, bx, opts)
+		if near_time(ax, bx) then
+			local notch = math.max(1, round(size * 0.16))
+			ass:rect(ax, fay, bx, fay + notch, opts)
+			ass:rect(ax, fby - notch, bx, fby, opts)
+		else
+			ass:rect(ax, fay, bx, fby, opts)
+		end
+	end
 	local function draw_progress()
-		ass:rect(fax, fay, fbx, fby, {opacity = config.opacity.position})
+		local opts = {opacity = config.opacity.position}
+		if is_line then draw_line(fax, fbx, opts) else ass:rect(fax, fay, fbx, fby, opts) end
 	end
 
 	-- Youtube heatmap
@@ -583,9 +600,13 @@ function Timeline:render()
 	end
 
 	local function draw_timeline_timestamp(x, y, align, timestamp, opts)
+		local func = options.time_precision > 0 and ass.timestamp or ass.txt
+		if is_line then
+			opts.color, opts.border_color = bgt, bg
+			return func(ass, x, y, align, timestamp, opts)
+		end
 		opts.color, opts.border_color = fgt, fg
 		opts.clip = '\\clip(' .. foreground_coordinates .. ')'
-		local func = options.time_precision > 0 and ass.timestamp or ass.txt
 		func(ass, x, y, align, timestamp, opts)
 		opts.color, opts.border_color = bgt, bg
 		opts.clip = '\\iclip(' .. foreground_coordinates .. ')'
@@ -594,7 +615,6 @@ function Timeline:render()
 
 	-- Time values
 	if text_opacity > 0 then
-		local time_opts = {size = self.font_size, opacity = text_opacity, border = options.text_border * state.scale}
 		-- Upcoming cache time
 		local cache_duration = state.cache_duration and state.cache_duration / state.speed or nil
 		if cache_duration and options.buffered_time_threshold > 0
@@ -632,13 +652,24 @@ function Timeline:render()
 		for _, entry in ipairs(state.bookmarks) do
 			if entry.time <= state.duration then
 				local x = clamp(bax + radius, t2x(entry.time), bbx - radius)
-				local d = (cursor.x - x)^2 + (cursor.y - y)^2
+				-- A tick is drawn along the bottom edge. Keep its full width
+				-- clickable all the way down rather than narrowing to a point.
+				local tick = near_time(x - radius, x + radius)
+				local dy = tick and math.min(0, cursor.y - y) or cursor.y - y
+				local d = (cursor.x - x)^2 + dy^2
 				if not self.pressed and d <= nearest then
 					nearest, hovered_bookmark = d, entry
 				end
-				ass:icon(x, y, radius * 1.8, 'bookmark', {
-					color = config.color.match, border = 1, border_color = bg, opacity = visibility,
-				})
+				if tick then
+					local half = math.max(2, round(radius * 0.5))
+					ass:rect(x - half, fby - round(radius * 0.45), x + half, fby, {
+						color = config.color.match, opacity = visibility, radius = 1,
+					})
+				else
+					ass:icon(x, y, radius * 1.8, 'bookmark', {
+						color = config.color.match, border = 1, border_color = bg, opacity = visibility,
+					})
+				end
 			end
 		end
 		if hovered_bookmark then
@@ -659,8 +690,7 @@ function Timeline:render()
 		-- Cursor line
 		-- 0.5 to switch when the pixel is half filled in
 		local color = ((fax - 0.5) < cursor_x and cursor_x < (fbx + 0.5)) and bg or fg
-		local ax, ay, bx, by = cursor_x - 0.5, fay, cursor_x + 0.5, fby
-		ass:rect(ax, ay, bx, by, {color = color, opacity = 0.33})
+		draw_line(cursor_x - 0.5, cursor_x + 0.5, {color = color, opacity = 0.33})
 		rendered_thumbnail = self:render_preview(ass, cursor_x, hovered_seconds, hovered_bookmark,
 			bay - timestamp_gap, tooltip_gap)
 	end

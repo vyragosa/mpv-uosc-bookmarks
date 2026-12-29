@@ -2,22 +2,36 @@
   {
     "file": "scripts/uosc/main.lua",
     "base": "bf97dcde4f1b8bd74a5e1c672a436a5584b5db2dc9413ab5585745afd9e1dd8d",
-    "patched": "17634e77c8e6b7a02159e3cf3d7c3ad2eb50f83c0915e534a9f21cf7bbfd966c"
+    "patched": "e749edc602686b8aa668029bb399c8bd7bc7d3ccb07c7bb08d06959cd33c48ff",
+    "previous": [
+      "17634e77c8e6b7a02159e3cf3d7c3ad2eb50f83c0915e534a9f21cf7bbfd966c"
+    ]
   },
   {
     "file": "scripts/uosc/elements/Menu.lua",
     "base": "0cbc42afbe72f3f76f069995744de1e772d706445ed7987d1bffaafed50f2f49",
-    "patched": "33548befcc09789cc72d15e1f6002a8d13ee08adf8c6929c48269e22402d574e"
+    "patched": "f344bab50376b15150b1b455d27ec381629ec68f8b62f311bef670556a927a8e",
+    "previous": [
+      "33548befcc09789cc72d15e1f6002a8d13ee08adf8c6929c48269e22402d574e"
+    ]
   },
   {
     "file": "scripts/uosc/elements/Timeline.lua",
     "base": "5be97872da67aa091e37f395664ad05e4c1f6e3cd6e727ef68217e236176b2ee",
-    "previous": "7253af96fbc425a32872d173aaa05c38278e814fe654dbb7efb93f2591d24846",
-    "patched": "7adcbbcb1b83478c43896accbc683e328695e89ae1c0e7d10702975051fe2c61"
+    "previous": [
+      "7253af96fbc425a32872d173aaa05c38278e814fe654dbb7efb93f2591d24846",
+      "7adcbbcb1b83478c43896accbc683e328695e89ae1c0e7d10702975051fe2c61"
+    ],
+    "patched": "7b7d09f94d7c6a783dfde7de0fbfec34389560e28547065075951d550f5e8e74"
   },
   {
     "file": "scripts/uosc/lib/fzy.lua",
     "base": "5b1b53aaf56c8b51bd3507f6f6b76c042b92ceb55eaac8533277754158426711",
     "patched": "d9d6226c57d5588723ad66c7b655aab76c81ff453bf75c046d1b473c663f5583"
+  },
+  {
+    "file": "scripts/uosc/lib/bookmarks.lua",
+    "base": "5f4a5b3e82a3e6eacbef5d5cf898e2c862a409b0019754ecf49755b29fbc251c",
+    "patched": "ce46b481dedd2c655a30ce67997cb9d6aa7074cd03cb3116619a2e06ce2d4b0e"
   }
 ]

@@ -32,12 +32,13 @@ includes bookmarks. Skip this patch if you use that profile.
    example as `input.conf`.
 4. Open a local video, press **F6**, then **F7**.
 
-**Upgrading from 1.0.0** requires only steps 1 and 2. The installer backs up
-the old `Timeline.lua` and updates the timeline. Your bindings and
+**Upgrading from 1.0.0 or 1.0.1** requires only steps 1 and 2. The installer
+backs up the files it replaces. Your bindings and
 `bookmarks.json` stay in place.
 
 The [installer](install.ps1) applies a [patch](uosc-5.13.0.patch) to three
-uosc files in memory and installs the bundled [timeline](scripts/uosc/elements/Timeline.lua).
+uosc files in memory, updates the [menu layout](menu-layout.patch) and
+installs the bundled [timeline](scripts/uosc/elements/Timeline.lua).
 It verifies [checksums](uosc-5.13.0.json) before writing any changes and stops
 if it finds an incompatible version or local edits. Git is optional.
 
@@ -57,6 +58,8 @@ directly below the thumbnail. The image and time move together to avoid
 covering subtitles or a translation. In small windows, text and time take
 priority. The tooltip skips chapter names that contain only a timestamp.
 All chapters remain in the chapter list. Bookmarks also work without thumbfast.
+Near the ends of the timeline, a small teal tick keeps the time readable.
+The delete button moves inside the list when there is no room beside it.
 
 The plugin accounts for subtitle delay when saving a line. When subtitles are
 hidden, it saves the playback time. Repeated presses at the same position
@@ -64,7 +67,9 @@ create a single bookmark.
 
 To save a translation, enable [Native Subtitle Hover](https://github.com/vyragosa/mpv-native-subtitle-hover).
 Pick a word or press **F5** for the full line, then press **F6**. A bookmark
-can hold several translations. You can search them offline.
+can hold several translations. You can search them offline. While word lookup
+is on, the plugin reserves space above the controls for text subtitles. It
+restores the original margin when you turn lookup off.
 
 ## Data and removal
 
@@ -72,8 +77,8 @@ can hold several translations. You can search them offline.
 timestamps, saved subtitle text and translations. Keep this file private when
 sharing your configuration. Deleting a bookmark leaves the video untouched.
 
-To undo an upgrade from 1.0.0, restore `scripts/uosc/elements/Timeline.lua`
-from the latest backup. To uninstall, restore the `scripts` folder from the
+To undo an upgrade, copy the `scripts` directory from the latest backup
+back into your configuration folder. To uninstall, restore the `scripts` folder from the
 first installation backup over the same version of uosc. Remove
 `scripts/uosc/lib/bookmarks.lua` and the bindings you added. Keep
 `bookmarks.json` if you want to retain your bookmarks.
