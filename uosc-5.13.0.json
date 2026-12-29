@@ -12,7 +12,8 @@
   {
     "file": "scripts/uosc/elements/Timeline.lua",
     "base": "5be97872da67aa091e37f395664ad05e4c1f6e3cd6e727ef68217e236176b2ee",
-    "patched": "7253af96fbc425a32872d173aaa05c38278e814fe654dbb7efb93f2591d24846"
+    "previous": "7253af96fbc425a32872d173aaa05c38278e814fe654dbb7efb93f2591d24846",
+    "patched": "7adcbbcb1b83478c43896accbc683e328695e89ae1c0e7d10702975051fe2c61"
   },
   {
     "file": "scripts/uosc/lib/fzy.lua",

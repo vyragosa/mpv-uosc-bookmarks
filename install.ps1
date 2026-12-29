@@ -9,8 +9,8 @@ $ErrorActionPreference = 'Stop'
 Import-Module "$PSHOME/Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1" -Scope Local
 $ConfigDir = (Resolve-Path -LiteralPath $ConfigDir).ProviderPath
 $module = 'scripts/uosc/lib/bookmarks.lua'
-$allowed = @('scripts/uosc/main.lua','scripts/uosc/elements/Menu.lua',
-             'scripts/uosc/elements/Timeline.lua','scripts/uosc/lib/fzy.lua')
+$timeline = 'scripts/uosc/elements/Timeline.lua'
+$allowed = @('scripts/uosc/main.lua','scripts/uosc/elements/Menu.lua',$timeline,'scripts/uosc/lib/fzy.lua')
 $files = Get-Content -LiteralPath "$PSScriptRoot/uosc-5.13.0.json" -Raw | ConvertFrom-Json
 if (@($files).Count -ne 4 -or (Compare-Object $allowed @($files.file) -CaseSensitive)) {
     throw 'Invalid uosc file list.'
@@ -23,7 +23,10 @@ foreach ($entry in $files) {
     if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "Install uosc 5.13.0 first. Missing $target" }
     $hash = (Get-FileHash -LiteralPath $target).Hash
     if ($hash -eq $entry.patched) { continue }
-    if ($hash -ne $entry.base) { throw "Different version or custom edits in $target. No changes made." }
+    $upgrade = $entry.file -ceq $timeline -and $hash -eq $entry.previous
+    if ($hash -ne $entry.base -and !$upgrade) {
+        throw "Different version or custom edits in $target. No changes made."
+    }
     $pending += $entry
 }
 $sourceModule = Join-Path $PSScriptRoot $module
@@ -34,7 +37,7 @@ if (!$newModule -and (Get-FileHash -LiteralPath $modulePath).Hash -ne (Get-FileH
 }
 if ($pending.Count -eq 0 -and !$newModule) { Write-Output 'Bookmarks already installed.'; return }
 
-# Read just the supplied unified diff. Other uosc code stays in the local installation.
+# Patch the three integration points. The complete timeline is shared with mpv-config.
 $patch = [IO.File]::ReadAllLines("$PSScriptRoot/uosc-5.13.0.patch")
 $utf8 = [Text.UTF8Encoding]::new($false)
 function Merge-BookmarkChanges([string]$Name, [string]$Path) {
@@ -75,7 +78,11 @@ if (!(Test-Path -LiteralPath $sourceModule -PathType Leaf)) { throw 'Missing boo
 $prepared = @{}
 foreach ($entry in $pending) {
     $target = Join-Path $ConfigDir $entry.file
-    $data = $utf8.GetBytes((Merge-BookmarkChanges $entry.file $target))
+    if ($entry.file -ceq $timeline) {
+        $data = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot $timeline))
+    } else {
+        $data = $utf8.GetBytes((Merge-BookmarkChanges $entry.file $target))
+    }
     $stream = [IO.MemoryStream]::new($data)
     try { $hash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
     finally { $stream.Dispose() }
@@ -107,4 +114,8 @@ try {
     throw
 }
 if ($pending.Count) { Write-Output "Original files: $backup" }
-Write-Output 'Installed. Add the two lines from input.conf.example to input.conf and restart mpv.'
+if ($newModule) {
+    Write-Output 'Installed. Add the two lines from input.conf.example to input.conf and restart mpv.'
+} else {
+    Write-Output 'Bookmarks updated. Restart mpv to load the new timeline.'
+}
