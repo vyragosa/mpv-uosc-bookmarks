@@ -1,11 +1,21 @@
 # uosc Bookmarks
 
-Press **F6** during dialogue to save the current subtitle and its start time.
-Between lines, F6 saves the exact moment you pressed the key. Press **F7** to
-search your bookmarks, or hover over a timeline marker to preview the scene
-and click to jump back.
+Press **F6** to save the current subtitle and its start time. Between lines,
+F6 saves the exact moment you pressed the key. Press **F7** to search your
+bookmarks and **Enter** to jump back.
 
 **[Download ZIP for uosc 5.13.0](https://github.com/vyragosa/mpv-uosc-bookmarks/releases/latest/download/mpv-uosc-bookmarks.zip)** · [Key bindings](input.conf.example) · [Lua module](scripts/uosc/lib/bookmarks.lua)
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/list.jpg">
+    <img src="docs/bookmarks.gif" width="800" alt="F6 saves a line and its translation. In the F7 list, searching for bridge and pressing Enter returns to 00:46.">
+  </picture>
+</p>
+
+Searching for `bridge` brings back the line at **00:46** and the translation
+saved with [Native Subtitle Hover](https://github.com/vyragosa/mpv-native-subtitle-hover).
+[View the bookmark list](docs/list.jpg)
 
 ## Install on Windows
 
@@ -53,6 +63,7 @@ if it finds an incompatible version or local edits. Git is optional.
 | Delete or click the trash icon | Remove the selected bookmark. Use Shift+Delete while searching. |
 | Esc | Close the list. |
 
+Hover over a teal marker to preview a bookmark. Click it to jump back.
 With [thumbfast](https://github.com/po5/thumbfast), the seek time appears
 directly below the thumbnail. The image and time move together to avoid
 covering subtitles or a translation. In small windows, text and time take
@@ -60,6 +71,10 @@ priority. The tooltip skips chapter names that contain only a timestamp.
 All chapters remain in the chapter list. Bookmarks also work without thumbfast.
 Near the ends of the timeline, a small teal tick keeps the time readable.
 The delete button moves inside the list when there is no room beside it.
+
+<p align="center">
+  <img src="docs/marker.jpg" width="800" alt="A bookmark at 00:46 shows the saved line, its translation and a thumbnail of the train while the lake scene stays on screen.">
+</p>
 
 The plugin accounts for subtitle delay when saving a line. When subtitles are
 hidden, it saves the playback time. Repeated presses at the same position
