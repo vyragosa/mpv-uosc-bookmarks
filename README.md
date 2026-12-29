@@ -1,83 +1,89 @@
 # uosc Bookmarks
 
-Нажмите **F6** во время диалога. В списке **F7** появятся реплика и время
-её начала. Между репликами сохранится точный момент нажатия. На шкале
-uosc появится метка с предпросмотром и переходом по щелчку.
+Press **F6** during dialogue to save the current subtitle and its start time.
+Between lines, F6 saves the exact moment you pressed the key. Press **F7** to
+search your bookmarks, or hover over a timeline marker to preview the scene
+and click to jump back.
 
-**[Скачать ZIP для uosc 5.13.0](https://github.com/vyragosa/mpv-uosc-bookmarks/releases/latest/download/mpv-uosc-bookmarks.zip)** · [Клавиши](input.conf.example) · [Исходный модуль](scripts/uosc/lib/bookmarks.lua)
+**[Download ZIP for uosc 5.13.0](https://github.com/vyragosa/mpv-uosc-bookmarks/releases/latest/download/mpv-uosc-bookmarks.zip)** · [Key bindings](input.conf.example) · [Lua module](scripts/uosc/lib/bookmarks.lua)
 
-## Установка на Windows
+## Install on Windows
 
-Нужны mpv и **[uosc 5.13.0](https://github.com/tomasklaen/uosc/releases/tag/5.13.0)**.
-Если вы используете [полный профиль](https://github.com/vyragosa/mpv-config),
-закладки уже установлены. Накладывать патч на этот профиль не нужно.
+Requires mpv and **[uosc 5.13.0](https://github.com/tomasklaen/uosc/releases/tag/5.13.0)**.
+The [mpv profile for Windows](https://github.com/vyragosa/mpv-config) already
+includes bookmarks. Skip this patch if you use that profile.
 
-1. Закройте mpv. Распакуйте ZIP по ссылке выше в отдельную папку.
-2. Откройте в ней PowerShell. Первая команда проверит совместимость, вторая
-   создаст резервную копию и установит модуль в `%APPDATA%\mpv`.
+1. Close mpv and extract the ZIP into a separate folder.
+2. Open PowerShell in the extracted folder. The first command checks
+   compatibility. The second backs up your files and installs the plugin
+   in `%APPDATA%\mpv`.
 
    ```powershell
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1 -CheckOnly
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\install.ps1
    ```
 
-   Для переносного плеера добавьте к обеим командам
-   `-ConfigDir 'D:\mpv\portable_config'`, подставив свою папку.
-3. Добавьте обе строки из [input.conf.example](input.conf.example) в
-   `input.conf`. Длинная строка F6 фиксирует время нажатия до следующей
-   перемотки. Если файла ещё нет, скопируйте пример под именем `input.conf`.
-4. Откройте локальное видео, нажмите **F6**, затем **F7**.
+   For a portable player, add `-ConfigDir 'D:\mpv\portable_config'` to both
+   commands, replacing the example path with your own.
 
-**Обновление с 1.0.0.** Выполните шаги 1 и 2. Установщик сохранит прежний
-`Timeline.lua` и обновит шкалу. Клавиши и `bookmarks.json` останутся на месте.
+3. Merge both lines from [input.conf.example](input.conf.example) into `input.conf`.
+   Keep the full F6 binding. It captures the timestamp at the keypress, even if
+   you seek immediately afterward. If `input.conf` does not exist, copy the
+   example as `input.conf`.
+4. Open a local video, press **F6**, then **F7**.
 
-Git для установки не нужен. [Установщик](install.ps1) применяет
-[патч](uosc-5.13.0.patch) к трём файлам uosc в памяти и устанавливает
-[шкалу](scripts/uosc/elements/Timeline.lua) из полного профиля mpv.
-До записи сверяются [контрольные суммы](uosc-5.13.0.json) исходных и готовых
-файлов. При несовместимой версии или локальных правках установка остановится.
+**Upgrading from 1.0.0** requires only steps 1 and 2. The installer backs up
+the old `Timeline.lua` and updates the timeline. Your bindings and
+`bookmarks.json` stay in place.
 
-## Управление
+The [installer](install.ps1) applies a [patch](uosc-5.13.0.patch) to three
+uosc files in memory and installs the bundled [timeline](scripts/uosc/elements/Timeline.lua).
+It verifies [checksums](uosc-5.13.0.json) before writing any changes and stops
+if it finds an incompatible version or local edits. Git is optional.
 
-| Действие | Как выполнить |
+## Controls
+
+| Key or gesture | Action |
 |---|---|
-| Сохранить реплику, перевод или момент | F6 |
-| Открыть список текущего видео | F7 |
-| Найти по реплике или переводу | Начните вводить текст в списке |
-| Перейти без изменения паузы | Enter или щелчок по метке на шкале |
-| Удалить выбранную закладку | Delete или корзина. При поиске используйте Shift+Delete |
-| Закрыть список | Esc |
+| F6 | Save a line, a visible translation or a timestamp. |
+| F7 | Open bookmarks for the current file. |
+| Type in the list | Search subtitle text and saved translations. |
+| Enter or click a marker | Jump to a bookmark and keep the current pause state. |
+| Delete or click the trash icon | Remove the selected bookmark. Use Shift+Delete while searching. |
+| Esc | Close the list. |
 
-С [thumbfast](https://github.com/po5/thumbfast) время перехода видно прямо под
-кадром. Если миниатюра может закрыть текстовые субтитры или перевод, она
-поднимается вместе со временем. В маленьком окне приоритет у текста и времени.
-Шкала пропускает названия глав, состоящие из одного таймкода. Список глав
-сохраняется целиком. Закладки работают и без thumbfast.
+With [thumbfast](https://github.com/po5/thumbfast), the seek time appears
+directly below the thumbnail. The image and time move together to avoid
+covering subtitles or a translation. In small windows, text and time take
+priority. The tooltip skips chapter names that contain only a timestamp.
+All chapters remain in the chapter list. Bookmarks also work without thumbfast.
 
-Сдвиг субтитров учитывается в момент сохранения. При скрытых субтитрах
-записывается время. Повторная команда в том же месте не создаёт дубликат.
+The plugin accounts for subtitle delay when saving a line. When subtitles are
+hidden, it saves the playback time. Repeated presses at the same position
+create a single bookmark.
 
-Чтобы сохранить перевод, включите [Native Subtitle Hover](https://github.com/vyragosa/mpv-native-subtitle-hover),
-выберите слово или переведите реплику по **F5** и нажмите **F6**. Одна
-закладка может хранить несколько переводов. Поиск по ним работает без сети.
+To save a translation, enable [Native Subtitle Hover](https://github.com/vyragosa/mpv-native-subtitle-hover).
+Pick a word or press **F5** for the full line, then press **F6**. A bookmark
+can hold several translations. You can search them offline.
 
-## Данные и удаление
+## Data and removal
 
-В `bookmarks.json` в папке конфигурации mpv сохраняются локальные пути,
-время, текст выбранных реплик и переводы. Не публикуйте этот файл вместе
-с конфигурацией. Удаление закладки не затрагивает видео.
+`bookmarks.json` in the mpv configuration directory contains local file paths,
+timestamps, saved subtitle text and translations. Keep this file private when
+sharing your configuration. Deleting a bookmark leaves the video untouched.
 
-Чтобы отменить обновление с 1.0.0, верните `scripts/uosc/elements/Timeline.lua`
-из последней резервной копии. Для полного удаления восстановите папку
-`scripts` из резервной копии первой установки поверх uosc той же версии.
-Удалите `scripts/uosc/lib/bookmarks.lua` и добавленные привязки.
-Сохраните `bookmarks.json`, если хотите оставить закладки.
+To undo an upgrade from 1.0.0, restore `scripts/uosc/elements/Timeline.lua`
+from the latest backup. To uninstall, restore the `scripts` folder from the
+first installation backup over the same version of uosc. Remove
+`scripts/uosc/lib/bookmarks.lua` and the bindings you added. Keep
+`bookmarks.json` if you want to retain your bookmarks.
 
-## Исходники и лицензии
+## Source and licenses
 
-- [Модуль закладок](scripts/uosc/lib/bookmarks.lua) и установщик — [MIT](LICENSE), vyragosa.
-- Изменения в `main.lua`, `elements/Menu.lua` и `elements/Timeline.lua`
-  основаны на [uosc 5.13.0](https://github.com/tomasklaen/uosc/tree/5.13.0).
-  Для этих файлов действует [LGPL 2.1](licenses/uosc-LGPL-2.1.txt).
-- В `lib/fzy.lua` сохранено [уведомление MIT](licenses/fzy-MIT.txt)
-  Сета Уорна. Дополнение учитывает регистр русских букв при поиске.
+- The [bookmarks module](scripts/uosc/lib/bookmarks.lua) and installer are
+  [MIT licensed](LICENSE) by vyragosa.
+- The changes to `main.lua`, `elements/Menu.lua` and `elements/Timeline.lua`
+  build on [uosc 5.13.0](https://github.com/tomasklaen/uosc/tree/5.13.0).
+  These files retain the [LGPL 2.1](licenses/uosc-LGPL-2.1.txt).
+- `lib/fzy.lua` retains Seth Warn's [MIT notice](licenses/fzy-MIT.txt).
+  The local change adds case-insensitive search for Russian text.
